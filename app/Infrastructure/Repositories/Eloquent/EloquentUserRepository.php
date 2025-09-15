@@ -20,4 +20,17 @@ class EloquentUserRepository implements UserRepositoryInterface
     {
         return User::where('role', 'employee')->orderBy('name')->get();
     }
+
+    public function update(int $id, array $data)
+    {
+        $user = $this->findById($id);
+        $user->update($data);
+        return $user;
+    }
+
+    public function delete(int $id): bool
+    {
+        $user = $this->findById($id);
+        return $user->delete();
+    }
 }
