@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\SpecialReportController;
 use App\Http\Controllers\TimeRecordController;
 
 Route::get('/', function () {
@@ -23,6 +24,7 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'role:administrador'])->group(function () {
     Route::resource('employees', EmployeeController::class);
     Route::get('/time-records', [\App\Http\Controllers\TimeRecordController::class, 'index'])->name('timerecords.index');
+    Route::get('/reports/special-summary', [SpecialReportController::class, 'index'])->name('reports.special-summary');
 });
 
 require __DIR__.'/auth.php';
