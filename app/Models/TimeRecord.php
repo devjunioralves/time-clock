@@ -5,6 +5,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class TimeRecord extends Model
 {
+    protected $fillable = [
+        'user_id',
+        'recorded_at',
+    ];
+
     public function user()
     {
         return $this->belongsTo(User::class);
