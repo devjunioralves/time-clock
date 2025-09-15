@@ -13,6 +13,8 @@ services:
         working_dir: /var/www/
         volumes:
             - ./:/var/www
+            - node_modules_volume:/var/www/node_modules
+        user: "${UID}:${GID}"
         networks:
             - ponto_network
 
@@ -49,3 +51,6 @@ services:
 networks:
     ponto_network:
         driver: bridge
+
+volumes:
+    node_modules_volume:

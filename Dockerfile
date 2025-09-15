@@ -16,13 +16,14 @@ RUN apt-get update && apt-get install -y \
     libonig-dev \
     libxml2-dev
 
+RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+RUN apt-get install -y nodejs
+
 RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
 RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
-
-WORKDIR /var/www
 
 ARG UID
 ARG GID
@@ -30,9 +31,9 @@ ARG GID
 RUN groupadd -g $GID --non-unique developer
 RUN useradd -u $UID -g developer --shell /bin/bash --create-home developer
 
-COPY . .
+WORKDIR /var/www
 
-RUN chown -R www-data:www-data /var/www
+USER developer
 
 EXPOSE 9000
 CMD ["php-fpm"]

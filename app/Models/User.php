@@ -8,12 +8,12 @@ class User extends Authenticatable
 {
     public function gestor()
     {
-        return $this->belongsTo(User::class, 'gestor_id');
+        return $this->belongsTo(User::class, 'manager_id');
     }
 
     public function funcionarios()
     {
-        return $this->hasMany(User::class, 'gestor_id');
+        return $this->hasMany(User::class, 'manager_id');
     }
 
     public function timeRecords()
