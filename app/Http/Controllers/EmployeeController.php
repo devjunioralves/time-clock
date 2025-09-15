@@ -3,16 +3,19 @@
 namespace App\Http\Controllers;
 use App\Application\Services\CreateUserService;
 use App\Http\Requests\StoreUserRequest;
+use App\Domain\Repositories\UserRepositoryInterface;
 
 use Illuminate\Http\Request;
 
 class EmployeeController extends Controller
 {
     private $createUserService;
+    private $userRepository;
 
-    public function __construct(CreateUserService $createUserService)
+    public function __construct(CreateUserService $createUserService, UserRepositoryInterface $userRepository)
     {
         $this->createUserService = $createUserService;
+        $this->userRepository = $userRepository;
     }
 
     /**
@@ -20,7 +23,8 @@ class EmployeeController extends Controller
      */
     public function index()
     {
-        //
+        $employees = $this->userRepository->getAll();
+        return view('employees.index', compact('employees'));
     }
 
     /**

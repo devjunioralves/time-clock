@@ -71,46 +71,50 @@
                             </div>
                         </div>
 
-                        <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
                             <div>
                                 <label for="cep" class="block font-medium text-sm text-gray-700">CEP</label>
-                                <input type="text" name="cep" id="cep" value="{{ old('cep') }}" placeholder="00000-000" required class="block mt-1 w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                                <input type="text" name="cep" id="cep" value="{{ old('cep') }}" placeholder="00000-000" required class="block mt-1 w-full ...">
                                 @error('cep') ... @enderror
                             </div>
 
                             <div class="md:col-span-3">
-                                <label for="address" class="block font-medium text-sm text-gray-700">Endereço</label>
-                                <input type="text" name="address" id="address" readonly class="block mt-1 w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                                <label for="address_display" class="block font-medium text-sm text-gray-700">Endereço</label>
+                                <input type="text" id="address_display" disabled class="block mt-1 w-full bg-gray-100 ...">
+                                <input type="hidden" name="address" id="address">
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mt-4">
                             <div>
                                 <label for="number" class="block font-medium text-sm text-gray-700">Número</label>
-                                <input type="text" name="number" id="number" value="{{ old('number') }}" required class="block mt-1 w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                                <input type="text" name="number" id="number" value="{{ old('number') }}" required class="block mt-1 w-full ...">
                                 @error('number') ... @enderror
                             </div>
 
                             <div>
                                 <label for="complement" class="block font-medium text-sm text-gray-700">Complemento</label>
-                                <input type="text" name="complement" id="complement" value="{{ old('complement') }}" class="block mt-1 w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                                <input type="text" name="complement" id="complement" value="{{ old('complement') }}" class="block mt-1 w-full ...">
                             </div>
 
                             <div class="md:col-span-2">
-                                <label for="neighborhood" class="block font-medium text-sm text-gray-700">Bairro</label>
-                                <input type="text" name="neighborhood" id="neighborhood" readonly class="block mt-1 w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                                <label for="neighborhood_display" class="block font-medium text-sm text-gray-700">Bairro</label>
+                                <input type="text" id="neighborhood_display" disabled class="block mt-1 w-full bg-gray-100 ...">
+                                <input type="hidden" name="neighborhood" id="neighborhood">
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
                             <div>
-                                <label for="city" class="block font-medium text-sm text-gray-700">Cidade</label>
-                                <input type="text" name="city" id="city" readonly class="block mt-1 w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                                <label for="city_display" class="block font-medium text-sm text-gray-700">Cidade</label>
+                                <input type="text" id="city_display" disabled class="block mt-1 w-full bg-gray-100 ...">
+                                <input type="hidden" name="city" id="city">
                             </div>
 
                             <div>
-                                <label for="state" class="block font-medium text-sm text-gray-700">Estado</label>
-                                <input type="text" name="state" id="state" readonly class="block mt-1 w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                                <label for="state_display" class="block font-medium text-sm text-gray-700">Estado</label>
+                                <input type="text" id="state_display" disabled class="block mt-1 w-full bg-gray-100 ...">
+                                <input type="hidden" name="state" id="state">
                             </div>
                         </div>
 
@@ -125,44 +129,54 @@
         </div>
     </div>
 
-@push('scripts')
-<script>
-    document.getElementById('cep').addEventListener('blur', function() {
-        const cep = this.value.replace(/\D/g, '');
+    @push('scripts')
+    <script>
+        document.getElementById('cep').addEventListener('blur', function() {
+            const cep = this.value.replace(/\D/g, '');
 
-        if (cep.length === 8) {
-            setAddressFields('...');
+            if (cep.length === 8) {
+                setAddressFields('...');
 
-            fetch(`https://viacep.com.br/ws/${cep}/json/`)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.erro) {
+                fetch(`https://viacep.com.br/ws/${cep}/json/`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.erro) {
+                            setAddressFields('');
+                            alert('CEP não encontrado.');
+                        } else {
+                            document.getElementById('address_display').value = data.logradouro;
+                            document.getElementById('neighborhood_display').value = data.bairro;
+                            document.getElementById('city_display').value = data.localidade;
+                            document.getElementById('state_display').value = data.uf;
+
+                            document.getElementById('address').value = data.logradouro;
+                            document.getElementById('neighborhood').value = data.bairro;
+                            document.getElementById('city').value = data.localidade;
+                            document.getElementById('state').value = data.uf;
+
+                            document.getElementById('number').focus();
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Erro ao consultar o CEP:', error);
                         setAddressFields('');
-                        alert('CEP não encontrado.');
-                    } else {
-                        document.getElementById('address').value = data.logradouro;
-                        document.getElementById('neighborhood').value = data.bairro;
-                        document.getElementById('city').value = data.localidade;
-                        document.getElementById('state').value = data.uf;
+                    });
+            } else {
+                setAddressFields('');
+            }
+        });
 
-                        document.getElementById('number').focus();
-                    }
-                })
-                .catch(error => {
-                    console.error('Erro ao consultar o CEP:', error);
-                    setAddressFields('');
-                });
-        } else {
-            setAddressFields('');
+        function setAddressFields(value) {
+            document.getElementById('address_display').value = value;
+            document.getElementById('neighborhood_display').value = value;
+            document.getElementById('city_display').value = value;
+            document.getElementById('state_display').value = value;
+
+            document.getElementById('address').value = value;
+            document.getElementById('neighborhood').value = value;
+            document.getElementById('city').value = value;
+            document.getElementById('state').value = value;
         }
-    });
-
-    function setAddressFields(value) {
-        document.getElementById('address').value = value;
-        document.getElementById('neighborhood').value = value;
-        document.getElementById('city').value = value;
-        document.getElementById('state').value = value;
-    }
-</script>
-@endpush
+    </script>
+    @endpush
 </x-app-layout>

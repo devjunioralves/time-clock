@@ -18,6 +18,6 @@ class EloquentUserRepository implements UserRepositoryInterface
 
     public function getAll()
     {
-        return User::all();
+        return User::where('role', 'employee')->orderBy('name')->get();
     }
 }

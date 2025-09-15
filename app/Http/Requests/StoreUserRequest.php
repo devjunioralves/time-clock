@@ -3,6 +3,8 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class StoreUserRequest extends FormRequest
 {
@@ -23,13 +25,17 @@ class StoreUserRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8|confirmed',
-            'cpf' => ['required', 'string', 'size:14', 'unique:users', new \App\Rules\CPFValidate()],
+            'cpf' => ['required', 'string', 'size:14', 'unique:users,cpf', new \App\Rules\CPFValidate()],
+            'email' => 'required|string|email|max:255|unique:users,email',
             'born_at' => 'required|date',
+            'password' => 'required|string|min:8|confirmed',
             'cep' => 'required|string|size:9',
             'number' => 'required|string|max:20',
             'complement' => 'nullable|string|max:255',
+            'address' => 'required|string|max:255',
+            'neighborhood' => 'required|string|max:255',
+            'city' => 'required|string|max:255',
+            'state' => 'required|string|size:2',
         ];
     }
 }
