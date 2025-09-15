@@ -20,4 +20,18 @@ class EloquentTimeRecordRepository implements TimeRecordRepositoryInterface
     {
         return TimeRecord::all();
     }
+
+    public function getPaginatedAndFiltered(?string $startDate, ?string $endDate)
+{
+    return TimeRecord::query()
+        ->with('user')
+        ->when($startDate, function ($query, $startDate) {
+            return $query->whereDate('recorded_at', '>=', $startDate);
+        })
+        ->when($endDate, function ($query, $endDate) {
+            return $query->whereDate('recorded_at', '<=', $endDate);
+        })
+        ->latest('recorded_at')
+        ->paginate(15);
+}
 }

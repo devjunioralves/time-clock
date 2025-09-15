@@ -22,6 +22,7 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'role:administrador'])->group(function () {
     Route::resource('employees', EmployeeController::class);
+    Route::get('/time-records', [\App\Http\Controllers\TimeRecordController::class, 'index'])->name('timerecords.index');
 });
 
 require __DIR__.'/auth.php';
